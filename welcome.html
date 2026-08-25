@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GroupAvail — Welcome</title>
+    <link rel="stylesheet" href="Style.css" />
+  </head>
+  <body>
+    <div class="shell" style="max-width:720px">
+      <header style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="brand-mark">G</div>
+          <div>
+            <p class="brand-label">GroupAvail</p>
+            <p class="brand-subtitle">Smarter scheduling</p>
+          </div>
+        </div>
+        <a href="create.html" class="primary-button">Create event</a>
+      </header>
+
+      <main class="panel" style="padding:28px">
+        <h1 style="margin-top:0">Join an event</h1>
+        <p style="color:var(--muted)">Enter the group code and your name to join the poll.</p>
+
+        <form id="joinForm" style="display:flex;flex-direction:column;gap:12px;margin-top:18px">
+          <label style="font-weight:700">Group code</label>
+          <input id="code" name="code" placeholder="e.g. AB12CD" style="padding:10px;border-radius:10px;border:1px solid var(--border)" required />
+
+          <label style="font-weight:700">Your name</label>
+          <input id="name" name="name" placeholder="Your full name" style="padding:10px;border-radius:10px;border:1px solid var(--border)" required />
+
+          <div style="display:flex;gap:12px;margin-top:12px">
+            <button type="submit" class="primary-button">Join event</button>
+            <a href="create.html" class="secondary-button" style="display:inline-flex;align-items:center;padding:10px 14px">Or create an event</a>
+          </div>
+        </form>
+
+        <hr style="margin:22px 0" />
+        <h2 style="margin:0 0 8px">Or</h2>
+        <p style="color:var(--muted)">Create a new event and share the generated code.</p>
+        <a href="create.html" class="primary-button">Create a new event</a>
+      </main>
+    </div>
+
+    <script>
+      document.getElementById('joinForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const code = document.getElementById('code').value.trim();
+        const name = document.getElementById('name').value.trim();
+        if (!code || !name) return alert('Please provide both code and name');
+        const params = new URLSearchParams({ code, name });
+        location.href = `index.html?${params.toString()}`;
+      });
+    </script>
+  </body>
+</html>

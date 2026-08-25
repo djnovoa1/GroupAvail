@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Create event — GroupAvail</title>
+    <link rel="stylesheet" href="Style.css" />
+  </head>
+  <body>
+    <div class="shell" style="max-width:820px">
+      <header style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="brand-mark">G</div>
+          <div>
+            <p class="brand-label">GroupAvail</p>
+            <p class="brand-subtitle">Smarter scheduling</p>
+          </div>
+        </div>
+        <a href="welcome.html" class="ghost-button">Back</a>
+      </header>
+
+      <main class="panel" style="padding:28px">
+        <h1 style="margin-top:0">Create a new event</h1>
+        <p style="color:var(--muted)">Fill out the details below. A short code will be generated to share with participants.</p>
+
+        <form id="createForm" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px">
+          <div style="display:flex;flex-direction:column">
+            <label style="font-weight:700">Event title</label>
+            <input id="title" required placeholder="Team planning sprint" style="padding:10px;border-radius:10px;border:1px solid var(--border)" />
+          </div>
+
+          <div style="display:flex;flex-direction:column">
+            <label style="font-weight:700">Location (optional)</label>
+            <input id="location" placeholder="Austin, TX" style="padding:10px;border-radius:10px;border:1px solid var(--border)" />
+          </div>
+
+          <div style="display:flex;flex-direction:column">
+            <label style="font-weight:700">Timezone</label>
+            <input id="tz" placeholder="GMT-5" style="padding:10px;border-radius:10px;border:1px solid var(--border)" />
+          </div>
+
+          <div style="display:flex;flex-direction:column">
+            <label style="font-weight:700">Participants (estimate)</label>
+            <input id="participants" type="number" min="1" value="4" style="padding:10px;border-radius:10px;border:1px solid var(--border)" />
+          </div>
+
+          <div style="grid-column:1 / -1;display:flex;gap:12px;margin-top:12px">
+            <button type="submit" class="primary-button">Create event</button>
+            <a href="welcome.html" class="secondary-button">Cancel</a>
+          </div>
+        </form>
+
+        <div id="createdResult" style="margin-top:18px;display:none"></div>
+      </main>
+    </div>
+
+    <script>
+      function randomCode(len = 6) {
+        const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+        let out = '';
+        for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+        return out;
+      }
+
+      function loadEvents() {
+        try { return JSON.parse(localStorage.getItem('groupavail:events') || '{}'); } catch (e) { return {}; }
+      }
+
+      function saveEvents(map) { localStorage.setItem('groupavail:events', JSON.stringify(map)); }
+
+      document.getElementById('createForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('title').value.trim() || 'New event';
+        const location = document.getElementById('location').value.trim() || '';
+        const tz = document.getElementById('tz').value.trim() || '';
+        const participants = Number(document.getElementById('participants').value) || 4;
+
+        const events = loadEvents();
+        let code;
+        do { code = randomCode(6); } while (events[code]);
+
+        const times = [ '9:00 AM','10:00 AM','11:00 AM','12:00 PM','1:00 PM','2:00 PM','3:00 PM','4:00 PM','5:00 PM','6:00 PM','7:00 PM','8:00 PM' ];
+        const days = [ { short: 'Mon' }, { short: 'Tue' }, { short: 'Wed' }, { short: 'Thu' }, { short: 'Fri' }, { short: 'Sat' }, { short: 'Sun' } ];
+
+        const event = {
+          code,
+          title,
+          location,
+          tz,
+          participantsEstimate: participants,
+          times,
+          days,
+          participants: {}, // maps name -> grid
+        };
+
+        events[code] = event;
+        saveEvents(events);
+
+        // show result and redirect user to the event page
+        const div = document.getElementById('createdResult');
+        div.style.display = 'block';
+        div.innerHTML = `<div style="padding:12px;border-radius:12px;background:var(--panel-strong);border:1px solid var(--border)">
+            <p style="margin:0 0 8px">Event created. Share this code with participants:</p>
+            <div style="font-weight:800;font-size:1.4rem;margin-bottom:8px">${code}</div>
+            <div style="display:flex;gap:8px">
+              <a href="index.html?code=${code}" class="primary-button">Open event</a>
+              <a href="welcome.html" class="ghost-button">Done</a>
+            </div>
+          </div>`;
+      });
+    </script>
+  </body>
+</html>
